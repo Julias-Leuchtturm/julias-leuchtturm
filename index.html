@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#083e5d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Julias Leuchtturm">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Julias Leuchtturm</title>
+<style>
+:root{
+ --blue:#083e5d;--sea:#4f9f9c;--soft:#9bc8b6;--sun:#f6bb43;--coral:#fa7358;
+ --pink:#f5c7c0;--sand:#f4e5cf;--ink:#172a35;--bg:#fffdfa;--card:#fff;--line:#ece5da;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:white;padding:14px 16px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;max-width:760px;margin:auto}
+.brand img{width:82px;height:66px;object-fit:cover;object-position:left center;border-radius:14px}
+.brand h1{margin:0;color:var(--blue);font-family:"Snell Roundhand","Brush Script MT",cursive;font-size:34px;line-height:1}
+.brand p{margin:4px 0 0;color:var(--sea);font-size:10px;letter-spacing:2px;font-weight:700}
+nav{display:flex;gap:8px;overflow:auto;padding:10px 14px;background:rgba(255,253,250,.96);position:sticky;top:89px;z-index:9;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;padding:10px 13px;border-radius:999px;background:white;color:var(--ink);box-shadow:0 2px 8px #083e5d10;font-weight:600}
+nav button.active{background:var(--blue);color:white}
+main{max-width:760px;margin:auto;padding:14px 14px 100px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:17px;margin:12px 0;box-shadow:0 5px 20px #083e5d0d}
+h2,h3{color:var(--blue);margin-top:0}
+.small{font-size:13px;color:#69777f}
+.progress{height:13px;border-radius:99px;background:#eee8df;overflow:hidden}
+.bar{height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--coral),var(--pink),var(--sea),var(--soft))}
+.task{display:flex;align-items:flex-start;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}.task input{width:25px;height:25px;accent-color:var(--sea)}
+.task.done{background:#edf7f2;border-radius:13px;padding-left:10px}
+.points{font-weight:800;color:var(--coral);margin-left:auto;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border-radius:17px;padding:13px;background:var(--sand);text-align:center}
+.stat b{font-size:24px;color:var(--blue)}
+.btn{border:0;border-radius:13px;padding:12px 15px;background:var(--blue);color:white;font-weight:700}
+.btn.alt{background:var(--coral)}
+.btn.light{background:var(--sand);color:var(--blue)}
+.challenge{padding:15px;border:1px solid var(--line);border-radius:18px;margin:10px 0}
+.reward{display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid var(--line)}
+.reward:last-child{border:0}
+.reward .icon{font-size:27px;width:44px;height:44px;display:grid;place-items:center;background:var(--pink);border-radius:50%}
+.notice{background:#fff4d5;border-left:5px solid var(--sun);padding:12px;border-radius:14px}
+.input{width:100%;padding:12px;margin:7px 0 14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink)}
+.weekday-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 15px}
+.weekday-grid label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;background:var(--sand);padding:8px 3px;border-radius:10px}
+.editor-item,.plan-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.editor-item:last-child,.plan-item:last-child{border-bottom:0}
+.delete-btn{border:0;background:#fff0ed;color:#a73b2e;border-radius:10px;padding:8px 10px;font-weight:700}
+.time-chip{min-width:58px;text-align:center;background:var(--sand);padding:7px 8px;border-radius:10px;font-weight:700;color:var(--blue)}
+.timer{text-align:center;font-size:48px;font-weight:800;color:var(--sea);font-variant-numeric:tabular-nums}
+.bottom-space{height:20px}
+@media(max-width:450px){.grid{grid-template-columns:1fr 1fr}.brand h1{font-size:31px}}
+
+textarea.input{resize:vertical}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calendar-weekdays{margin:14px 0 6px;font-size:12px;font-weight:700;color:var(--sea);text-align:center}
+.calendar-day{min-height:58px;border:1px solid var(--line);border-radius:12px;padding:6px;background:white;cursor:pointer}
+.calendar-day.muted{opacity:.35}.calendar-day.selected{outline:3px solid var(--sun);background:#fff8df}.calendar-day.today{border-color:var(--coral);border-width:2px}
+.calendar-day .num{font-weight:700;color:var(--blue)}.event-dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}.event-dot{width:7px;height:7px;border-radius:50%;background:var(--sea)}
+.event-card{border-left:5px solid var(--sea);background:#fbfaf7;padding:12px;border-radius:12px;margin:9px 0}.event-card.health{border-left-color:var(--coral)}.event-card.school{border-left-color:var(--sun)}.event-card.family{border-left-color:var(--pink)}.event-card.call{border-left-color:#7b75c9}
+.event-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.steps{padding-left:22px}.steps li{margin:9px 0;line-height:1.45}
+.care-week{display:grid;gap:8px}.care-week div{display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}.care-week b{width:28px;color:var(--blue)}.care-week span{color:#5d6a72}
+
+
+.external-badge{display:inline-block;background:#e7f3ff;color:#0a4f7a;padding:3px 7px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px}
+.event-card.external{border-left-color:#2f8dd6;background:#f4f9ff}
+.sync-ok{color:#237a4b;font-weight:700}.sync-error{color:#a33b30;font-weight:700}
+
+
+.load-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.load-column{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fffdf9}.load-column h4{margin:0 0 8px;color:var(--blue)}.load-item{padding:8px;border-bottom:1px solid var(--line);font-size:14px}.owner-badge{display:inline-block;padding:3px 7px;border-radius:999px;background:var(--sand);font-size:11px;font-weight:700}.area-badge{display:inline-block;padding:3px 7px;border-radius:999px;background:#eaf5f4;color:var(--blue);font-size:11px;font-weight:700}@media(max-width:520px){.load-grid{grid-template-columns:1fr}}
+
+.member-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.member-card{border:1px solid var(--line);border-radius:16px;background:#fffdf9;padding:14px;text-align:left;cursor:pointer}
+.member-card b{display:block;color:var(--blue);font-size:18px}
+.member-card span{display:block;color:#68747a;font-size:12px;margin-top:4px}
+.member-card.active{outline:3px solid var(--sun);background:#fff8df}
+.permission-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.member-task{border-left:5px solid var(--sea);padding:12px;background:#fbfaf7;border-radius:12px;margin:8px 0}
+.member-task.done{opacity:.6}
+.member-task .meta{font-size:12px;color:#68747a;margin-top:4px}
+@media(max-width:520px){.member-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <img src="brand.jpg" alt="Leuchtturm-System">
+  <div><h1>Julias Leuchtturm</h1><p>ROUTINEN · BALANCE · BELOHNUNG</p></div>
+ </div>
+</header>
+<nav>
+ <button class="tab active" data-page="today">Heute</button>
+ <button class="tab" data-page="challenges">Challenges</button>
+ <button class="tab" data-page="rewards">Belohnungen</button>
+ <button class="tab" data-page="harbor">Mein Leuchtturm</button>
+ <button class="tab" data-page="family">Familie</button>
+ <button class="tab" data-page="calendar">Kalender</button>
+ <button class="tab" data-page="careplan">Pflegeplan</button>
+ <button class="tab" data-page="planner">Tagesplan</button>
+ <button class="tab" data-page="settings">Einstellungen</button>
+</nav>
+<main>
+<section id="today" class="page active">
+ <div class="card">
+  <div id="date" class="small"></div>
+  <h2>Guten Morgen, Julia</h2>
+  <div class="grid">
+   <div class="stat"><b id="points">0</b><div class="small">Punkte</div></div>
+   <div class="stat"><b id="streak">0</b><div class="small">Tage Serie</div></div>
+  </div>
+  <p></p>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <p class="small" id="progressText">0 von 0 erledigt</p>
+ </div>
+ <div class="card"><h3>Morgen</h3><div id="morning"></div></div>
+ <div class="card"><h3>Heute</h3><div id="anytime"></div></div>
+ <div class="card"><h3>Abend</h3><div id="evening"></div></div>
+ <button class="btn light" id="resetToday">Heutige Häkchen zurücksetzen</button>
+</section>
+
+<section id="challenges" class="page">
+ <div class="card"><h2>Challenges</h2><p class="small">Ohne Strafe und ohne Perfektionsdruck. Jede Wiederholung zählt.</p><div id="challengeList"></div></div>
+</section>
+
+<section id="rewards" class="page">
+ <div class="card"><h2>Belohnungen</h2><p>Verfügbare Punkte: <b id="rewardPoints">0</b></p><div id="rewardList"></div></div>
+ <div class="card"><h3>Eingelöst</h3><div id="redeemed" class="small">Noch nichts eingelöst.</div></div>
+</section>
+
+<section id="harbor" class="page">
+ <div class="card">
+  <h2>Mein persönlicher Leuchtturm</h2>
+  <p>Nicht alles auf einmal. Heute zählt nur der nächste kleine Schritt.</p>
+ </div>
+ <div class="card">
+  <h3>5-Minuten-Meditation</h3>
+  <div class="timer" id="timer">05:00</div>
+  <div style="display:flex;gap:8px;justify-content:center">
+   <button class="btn" id="startTimer">Start</button>
+   <button class="btn light" id="resetTimer">Zurücksetzen</button>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Gesundheit</h3>
+  <p><b>Schulter:</b> Orthopädische Empfehlung abwarten.</p>
+  <p><b>Fuß und Bein:</b> nur schmerzarme Bewegung.</p>
+  <p><b>Haut:</b> Sonnenschutz konsequent nutzen.</p>
+  <p><b>Schilddrüse:</b> Abklärung und Werte im Blick behalten.</p>
+ </div>
+ <div class="card">
+  <h3>Sanfte Bewegung</h3>
+  <div class="notice">Aktuell nur kleine Einheiten. Joggen bleibt ein späteres Ziel und muss nicht erzwungen werden.</div>
+ </div>
+</section>
+
+
+
+
+
+<section id="family" class="page">
+ <div class="card">
+  <h2>Familien-Leuchtturm</h2>
+  <p class="small">Jede Person hat einen eigenen Aufgabenbereich. Gemeinsame Urlaubslisten bleiben für alle sichtbar.</p>
+  <label>Aktiver Bereich</label>
+  <select id="activeMember" class="input"><option>Julia</option><option>Volker</option><option>Leevke</option><option>Eske</option><option>Gemeinsam</option></select>
+  <div class="member-grid">
+   <button class="member-card" data-member-open="Julia"><b>Julia</b><span>Administration · eigene Aufgaben</span></button>
+   <button class="member-card" data-member-open="Volker"><b>Volker</b><span>eigene Aufgaben · Urlaub · Technik</span></button>
+   <button class="member-card" data-member-open="Leevke"><b>Leevke</b><span>Schule · Hobbys · Aufgaben</span></button>
+   <button class="member-card" data-member-open="Eske"><b>Eske</b><span>Schule · Routinen · Aufgaben</span></button>
+  </div>
+ </div>
+ <div class="card">
+  <h3 id="memberTitle">Julias Bereich</h3>
+  <div class="grid"><div class="stat"><b id="memberOpenCount">0</b><div class="small">offen</div></div><div class="stat"><b id="memberDoneCount">0</b><div class="small">erledigt</div></div></div>
+  <label>Neue Aufgabe</label><input id="memberTaskTitle" class="input" placeholder="z. B. Koffer packen">
+  <div class="grid"><div><label>Fällig am</label><input id="memberTaskDate" type="date" class="input"></div><div><label>Bereich</label><select id="memberTaskCategory" class="input"><option>Alltag</option><option>Urlaub</option><option>Schule</option><option>Hobby</option><option>Gesundheit</option><option>Haushalt</option><option>Technik</option><option>Sonstiges</option></select></div></div>
+  <label>Notiz</label><textarea id="memberTaskNote" class="input" rows="2" placeholder="Hinweise oder nächster Schritt"></textarea>
+  <button class="btn alt" id="addMemberTask">Aufgabe hinzufügen</button><div id="memberTaskList" style="margin-top:12px"></div>
+ </div>
+ <div class="card">
+  <h3>Gemeinsamer Datenspeicher</h3><p class="small">Supabase synchronisiert eure gemeinsamen Daten zwischen mehreren Geräten.</p>
+  <label>Familien-E-Mail-Adresse</label><input id="familyEmail" type="email" class="input" placeholder="familie@beispiel.de">
+  <label>Supabase-Projekt-URL</label><input id="supabaseUrl" type="text" class="input" placeholder="https://...supabase.co">
+  <label>Supabase Publishable Key</label><textarea id="supabaseKey" class="input" rows="3" placeholder="sb_publishable_..."></textarea>
+  <label>Gemeinsamer Familiencode</label><input id="familyCode" type="text" class="input" value="JULIAS-LEUCHTTURM">
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="saveCloud">Cloud speichern</button><button class="btn alt" id="syncCloud">Jetzt synchronisieren</button></div><p id="cloudStatus" class="small">Noch nicht verbunden.</p>
+ </div>
+ <div class="card"><h3>Urlaubsaufgaben</h3><label>Neue Aufgabe</label><input id="familyTaskTitle" type="text" class="input" placeholder="z. B. Tisch besorgen"><div class="grid"><div><label>Verantwortlich</label><select id="familyTaskOwner" class="input"><option>Gemeinsam</option><option>Julia</option><option>Volker</option></select></div><div><label>Bereich</label><select id="familyTaskArea" class="input"><option>Urlaub</option><option>Einkauf</option><option>Camplet</option><option>Auto 1</option><option>Auto 2</option><option>Sonstiges</option></select></div></div><button class="btn alt" id="addFamilyTask">Hinzufügen</button><div id="familyTaskList" style="margin-top:12px"></div></div>
+ <div class="card"><h3>Beladung</h3><p class="small">Die Autos bleiben offen. Der Camplet enthält nur die fest bestätigten Dinge.</p><div class="load-grid"><div class="load-column"><h4>Camplet – fest</h4><div class="load-item">Matratzen</div><div class="load-item">Froli-Bettsystem</div><div class="load-item">Tisch</div><div class="load-item">Stühle</div></div><div class="load-column"><h4>Auto 1 – offen</h4><div id="auto1Items"></div></div><div class="load-column"><h4>Auto 2 – offen</h4><div id="auto2Items"></div></div><div class="load-column"><h4>Noch nicht zugeordnet</h4><div id="unassignedItems"></div></div></div></div>
+ <div class="card"><h3>Urlaubseinkauf</h3><label>Was muss noch besorgt werden?</label><input id="shoppingTitle" type="text" class="input" placeholder="z. B. Campingtisch"><select id="shoppingOwner" class="input"><option>Gemeinsam</option><option>Julia</option><option>Volker</option></select><button class="btn alt" id="addShopping">Zur Einkaufsliste</button><div id="shoppingList" style="margin-top:12px"></div></div>
+</section>
+
+<section id="calendar" class="page">
+
+ <div class="card">
+  <h3>Familienkalender synchronisieren</h3>
+  <p class="small">Liest die veröffentlichten FamilyWall-/iCloud-Termine ein. Importierte Termine bleiben schreibgeschützt; persönliche Notizen, Vorbereitung und Erholungszeiten kannst du weiterhin als eigene Termine ergänzen.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <button class="btn" id="syncExternalCalendar">Jetzt synchronisieren</button>
+   <button class="btn light" id="removeExternalCalendar">Importierte Termine entfernen</button>
+  </div>
+  <p id="calendarSyncStatus" class="small" style="margin-top:10px">Noch nicht synchronisiert.</p>
+ </div>
+
+ <div class="card">
+  <div style="display:flex;align-items:center;gap:10px">
+   <button class="btn light" id="prevMonth">‹</button>
+   <h2 id="calendarTitle" style="margin:0;flex:1;text-align:center"></h2>
+   <button class="btn light" id="nextMonth">›</button>
+  </div>
+  <div class="calendar-weekdays"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
+  <div id="calendarGrid" class="calendar-grid"></div>
+ </div>
+ <div class="card">
+  <h3>Termin hinzufügen</h3>
+  <label>Was ist der Termin?</label><input id="eventTitle" type="text" placeholder="z. B. Zahnarzt Eske" class="input">
+  <div class="grid">
+   <div><label>Datum</label><input id="eventDate" type="date" class="input"></div>
+   <div><label>Beginn</label><input id="eventTime" type="time" value="10:00" class="input"></div>
+  </div>
+  <div class="grid">
+   <div><label>Ende</label><input id="eventEnd" type="time" value="11:00" class="input"></div>
+   <div><label>Für wen?</label><select id="eventPerson" class="input"><option>Julia</option><option>Volker</option><option>Leevke</option><option>Eske</option><option>Familie</option></select></div>
+  </div>
+  <label>Kategorie</label>
+  <select id="eventCategory" class="input"><option value="health">Gesundheit / Arzt</option><option value="school">Schule</option><option value="hobby">Hobby / Verein</option><option value="family">Familie</option><option value="study">Studium / Beruf</option><option value="call">Anruf / Rückruf</option><option value="other">Sonstiges</option></select>
+  <label>Ort</label><input id="eventLocation" type="text" placeholder="Praxis, Schule, Adresse ..." class="input">
+  <label>Notizen</label><textarea id="eventNotes" class="input" rows="4" placeholder="Was muss mit? Was wurde besprochen?"></textarea>
+  <div class="grid">
+   <div><label>Vorbereitungszeit</label><select id="eventPrep" class="input"><option value="0">keine</option><option value="15">15 Minuten</option><option value="30" selected>30 Minuten</option><option value="60">1 Stunde</option><option value="120">2 Stunden</option></select></div>
+   <div><label>Erholungszeit danach</label><select id="eventRecovery" class="input"><option value="0">keine</option><option value="30">30 Minuten</option><option value="60" selected>1 Stunde</option><option value="120">2 Stunden</option><option value="240">4 Stunden</option><option value="480">Rest des Tages</option></select></div>
+  </div>
+  <label>Zusätzliche Medikation laut ärztlicher Anweisung</label><input id="eventMedication" type="text" placeholder="Medikament und Zeitpunkt – nur nach ärztlicher Vorgabe" class="input">
+  <button class="btn alt" id="addEvent">Termin speichern</button>
+ </div>
+ <div class="card"><h3>Ausgewählter Tag</h3><div id="selectedDayEvents" class="small">Bitte einen Tag auswählen.</div></div>
+ <div class="card"><h3>Alle kommenden Termine</h3><div id="upcomingEvents"></div></div>
+</section>
+
+<section id="careplan" class="page">
+ <div class="card"><h2>Mein detaillierter Pflegeplan</h2><p class="small">Die App zeigt dir nur die Schritte, die an diesem Tag wirklich dran sind.</p></div>
+ <div class="card"><h3>Jeden Morgen</h3><ol class="steps">
+  <li><b>Zähne:</b> 2 Minuten mit elektrischer Zahnbürste und fluoridhaltiger Zahnpasta.</li>
+  <li><b>Gesicht:</b> mit Wasser oder einer milden Reinigung säubern.</li>
+  <li><b>Augen:</b> Nø All-in Eye Sleeping Mask sehr dünn auftragen.</li>
+  <li><b>Sonnenschutz:</b> Actinica auf Gesicht, Ohren, Hals und Handrücken.</li>
+  <li><b>Haare:</b> sanft entwirren; bei Bedarf leicht anfeuchten und wenig Leave-in einkneten.</li>
+ </ol></div>
+ <div class="card"><h3>Jeden Abend</h3><ol class="steps">
+  <li><b>Zahnzwischenräume:</b> Interdentalbürstchen oder Zahnseide.</li>
+  <li><b>Zähne:</b> 2 Minuten putzen; danach nur ausspucken.</li>
+  <li><b>Gesicht:</b> reinigen.</li>
+  <li><b>Gesichtspflege:</b> Retinol nur an vorgesehenen Abenden; sonst Barrier- oder Nachtpflege.</li>
+  <li><b>Augen:</b> Nø Eye Mask dünn auftragen.</li>
+  <li><b>Beine:</b> Urea 10 %, an zwei festen Abenden stattdessen CeraVe SA.</li>
+  <li><b>Ruhe:</b> 5 Minuten Meditation oder ruhiges Sitzen.</li>
+ </ol></div>
+ <div class="card"><h3>Duschtag – standardmäßig Mittwoch und Samstag</h3><ol class="steps">
+  <li>Vorher Haare vorsichtig entwirren.</li><li>Kurz lauwarm bis kühl duschen.</li><li>Dove Sensitive nur dort verwenden, wo es nötig ist.</li>
+  <li><b>Haare:</b> Plex Shampoo nur an die Kopfhaut.</li><li>Plex Spülung in die Längen; alle 1–2 Wochen Maske statt Spülung.</li>
+  <li>Mit grobzinkigem Kamm im nassen Haar entwirren.</li><li>Haare ausdrücken, nicht rubbeln.</li>
+  <li>Leave-in, wenig Lockenprodukt und am Ende 1 Tropfen Haaröl in die Spitzen.</li>
+  <li><b>Körper:</b> Urea 10 % auf Beine und raue Stellen.</li><li><b>Füße:</b> besonders zwischen den Zehen sorgfältig trocknen.</li>
+ </ol></div>
+ <div class="card"><h3>Wöchentlicher Rhythmus</h3><div class="care-week">
+  <div><b>Mo</b><span>Urea · Bewegung</span></div><div><b>Di</b><span>CeraVe SA · Meditation</span></div>
+  <div><b>Mi</b><span>Duschen · Haare · Urea</span></div><div><b>Do</b><span>Urea · leichte Bewegung</span></div>
+  <div><b>Fr</b><span>CeraVe SA · Meditation</span></div><div><b>Sa</b><span>Duschen · Haare · Fußpflege</span></div>
+  <div><b>So</b><span>Urea · Bürsten säubern · Wochenreset</span></div>
+ </div></div>
+ <div class="card notice"><b>Wichtig:</b> Zusätzliche Medikamente rund um Arzt- oder Zahnarzttermine werden nur nach deiner konkreten ärztlichen beziehungsweise zahnärztlichen Anweisung eingetragen. Die App erfindet keine Dosierung.</div>
+</section>
+<section id="planner" class="page">
+ <div class="card">
+  <h2>Meine Tagesstruktur</h2>
+  <p class="small">Ein ruhiger Überblick, keine starre Pflichtliste.</p>
+  <div id="dailyPlan"></div>
+ </div>
+</section>
+
+<section id="settings" class="page">
+ <div class="card">
+  <h2>Einstellungen</h2>
+  <label>Morgenzeit</label>
+  <input id="morningTime" type="time" value="08:00" class="input">
+  <label>Abendzeit</label>
+  <input id="eveningTime" type="time" value="21:00" class="input">
+  <button class="btn" id="saveSettings">Zeiten speichern</button>
+ </div>
+
+ <div class="card">
+  <h3>Eigene Routine hinzufügen</h3>
+  <label>Titel</label>
+  <input id="customTitle" type="text" placeholder="z. B. Schulterübungen" class="input">
+
+  <label>Beschreibung</label>
+  <input id="customDetail" type="text" placeholder="z. B. 10 Minuten nach Physio-Plan" class="input">
+
+  <div class="grid">
+   <div>
+    <label>Tageszeit</label>
+    <select id="customPeriod" class="input">
+      <option value="morning">Morgen</option>
+      <option value="anytime">Tagsüber</option>
+      <option value="evening">Abend</option>
+    </select>
+   </div>
+   <div>
+    <label>Punkte</label>
+    <input id="customPoints" type="number" min="1" max="50" value="5" class="input">
+   </div>
+  </div>
+
+  <label>Kategorie</label>
+  <select id="customCategory" class="input">
+    <option value="movement">Bewegung</option>
+    <option value="medication">Medikamente</option>
+    <option value="health">Gesundheit</option>
+    <option value="care">Pflege</option>
+    <option value="study">Studium</option>
+    <option value="household">Haushalt</option>
+    <option value="other">Sonstiges</option>
+  </select>
+
+  <label>Wochentage</label>
+  <div class="weekday-grid" id="weekdayPicker">
+    <label><input type="checkbox" value="1" checked> Mo</label>
+    <label><input type="checkbox" value="2" checked> Di</label>
+    <label><input type="checkbox" value="3" checked> Mi</label>
+    <label><input type="checkbox" value="4" checked> Do</label>
+    <label><input type="checkbox" value="5" checked> Fr</label>
+    <label><input type="checkbox" value="6" checked> Sa</label>
+    <label><input type="checkbox" value="0" checked> So</label>
+  </div>
+
+  <button class="btn alt" id="addRoutine">Routine hinzufügen</button>
+ </div>
+
+ <div class="card">
+  <h3>Medikamente</h3>
+  <p class="small">Hier kannst du Tabletten oder andere regelmäßige Einnahmen anlegen. Sie erscheinen anschließend automatisch in deiner Tagesansicht.</p>
+  <label>Name</label>
+  <input id="medName" type="text" placeholder="z. B. Lisdexamfetamin" class="input">
+  <div class="grid">
+    <div>
+      <label>Zeit</label>
+      <input id="medTime" type="time" value="07:30" class="input">
+    </div>
+    <div>
+      <label>Punkte</label>
+      <input id="medPoints" type="number" min="1" max="20" value="5" class="input">
+    </div>
+  </div>
+  <label>Hinweis</label>
+  <input id="medDetail" type="text" placeholder="z. B. nach dem Frühstück" class="input">
+  <button class="btn alt" id="addMedication">Medikament hinzufügen</button>
+ </div>
+
+ <div class="card">
+  <h3>Tagesstruktur planen</h3>
+  <p class="small">Diese Punkte erscheinen als persönlicher Tagesplan. Du kannst sie jederzeit verändern.</p>
+  <label>Uhrzeit</label>
+  <input id="planTime" type="time" value="09:00" class="input">
+  <label>Vorhaben</label>
+  <input id="planTitle" type="text" placeholder="z. B. Frühstück, Lernen, Spaziergang" class="input">
+  <button class="btn alt" id="addPlanItem">Zur Tagesstruktur hinzufügen</button>
+  <div id="planEditor" style="margin-top:12px"></div>
+ </div>
+
+ <div class="card">
+  <h3>Meine eigenen Routinen</h3>
+  <div id="customRoutineEditor" class="small">Noch keine eigenen Routinen angelegt.</div>
+ </div>
+
+ <div class="card">
+  <h3>Erinnerungen</h3>
+  <p class="small">Die gespeicherten Zeiten bleiben in der App erhalten. Verlässliche Push-Erinnerungen werden in einer späteren Ausbaustufe ergänzt.</p>
+ </div>
+
+ <div class="card">
+  <h3>Auf dem iPhone installieren</h3>
+  <p>In Safari öffnen → Teilen → <b>Zum Home-Bildschirm</b>.</p>
+ </div>
+</section>
+</main>
+<script>
+const routines=[
+ {id:"teeth_am",title:"Zähne putzen",detail:"2 Minuten mit fluoridhaltiger Zahnpasta",period:"morning",points:5,days:[0,1,2,3,4,5,6]},
+ {id:"face_am",title:"Gesicht & Augen",detail:"Sanft reinigen, Augenpflege dünn auftragen",period:"morning",points:4,days:[0,1,2,3,4,5,6]},
+ {id:"sun_am",title:"Sonnenschutz",detail:"Gesicht, Ohren, Hals und Handrücken",period:"morning",points:6,days:[0,1,2,3,4,5,6]},
+ {id:"hair_am",title:"Haare entwirren",detail:"Sanft, bei Bedarf Leave-in",period:"morning",points:3,days:[0,1,2,3,4,5,6]},
+ {id:"walk",title:"10 Minuten gehen",detail:"Nur schmerzarm und ohne Tempozwang",period:"anytime",points:10,days:[1,3,5]},
+ {id:"shower",title:"Duschen & Haare",detail:"Lauwarm bis kühl, danach Pflege",period:"anytime",points:12,days:[3,6]},
+ {id:"interdental",title:"Zahnzwischenräume",detail:"Bürstchen oder Zahnseide",period:"evening",points:6,days:[0,1,2,3,4,5,6]},
+ {id:"teeth_pm",title:"Zähne putzen",detail:"2 Minuten, danach nur ausspucken",period:"evening",points:5,days:[0,1,2,3,4,5,6]},
+ {id:"face_pm",title:"Abendpflege",detail:"Reinigen, Retinol oder Barrier-Creme",period:"evening",points:4,days:[0,1,2,3,4,5,6]},
+ {id:"meditation",title:"5 Minuten Ruhe",detail:"Meditation, Atmung oder still sitzen",period:"evening",points:8,days:[0,1,2,3,4,5,6]},
+ {id:"urea",title:"Urea für Beine",detail:"Nach dem Duschen oder abends",period:"evening",points:4,days:[0,1,3,4,6]},
+ {id:"cerave",title:"CeraVe SA",detail:"Statt Urea, höchstens zweimal pro Woche",period:"evening",points:5,days:[2,5]}
+];
+const challenges=[
+ {id:"start",title:"Sanfter Start",detail:"Erledige 10 beliebige Routinen.",target:10,reward:"Lieblingsgetränk in Ruhe"},
+ {id:"calm",title:"Mein ruhiger Hafen",detail:"Schaffe 5 Meditationen.",target:5,reward:"20 Minuten ungestörte Me-Time"},
+ {id:"move",title:"Wieder in Bewegung",detail:"Schaffe 6 kleine Bewegungseinheiten.",target:6,reward:"Etwas Schönes fürs Sport-Comeback"}
+];
+const rewards=[
+ {title:"Kaffee oder Tee in Ruhe",cost:20,icon:"☕"},
+ {title:"30 Minuten Serienzeit",cost:35,icon:"📺"},
+ {title:"Kleine Beauty-Auszeit",cost:50,icon:"✨"},
+ {title:"Ein neues Buch oder E-Book",cost:120,icon:"📚"},
+ {title:"Kleiner persönlicher Wunsch",cost:180,icon:"🎁"}
+];
+const k="jl_state_v1";
+let state=JSON.parse(localStorage.getItem(k)||'{"points":0,"done":{},"redeemed":[],"meditations":0,"walks":0,"customRoutines":[],"medications":[],"planItems":[]}');
+state.customRoutines ||= [];
+state.medications ||= [];
+state.planItems ||= [];
+state.events ||= [];
+state.externalEvents ||= [];
+state.lastCalendarSync ||= null;
+state.familyTasks ||= [];
+state.shopping ||= [];
+state.cloud ||= {url:"",key:"",code:"JULIAS-LEUCHTTURM",email:""};
+state.activeMember ||= "Julia";
+state.memberTasks ||= [];
+
+const dayKey=()=>new Date().toISOString().slice(0,10);
+state.done[dayKey()] ||= [];
+function save(){localStorage.setItem(k,JSON.stringify(state));renderAll()}
+function allRoutines(){
+ const meds=state.medications.map(m=>({id:m.id,title:m.title,detail:(m.time?m.time+" · ":"")+m.detail,period:m.period||"morning",points:m.points,days:m.days||[0,1,2,3,4,5,6],custom:true,category:"medication"}));
+ return [...routines,...state.customRoutines,...meds];
+}
+function todays(){const d=new Date().getDay();return allRoutines().filter(r=>r.days.includes(d))}
+function toggle(id){
+ const list=state.done[dayKey()]; const r=allRoutines().find(x=>x.id===id); const i=list.indexOf(id);
+ if(i>=0){list.splice(i,1);state.points=Math.max(0,state.points-r.points);if(id==="meditation")state.meditations=Math.max(0,state.meditations-1);if(id==="walk")state.walks=Math.max(0,state.walks-1)}
+ else{list.push(id);state.points+=r.points;if(id==="meditation")state.meditations++;if(id==="walk")state.walks++}
+ save();
+}
+function renderTasks(period,target){
+ const el=document.getElementById(target); el.innerHTML="";
+ todays().filter(r=>r.period===period).forEach(r=>{
+  const done=state.done[dayKey()].includes(r.id);
+  const row=document.createElement("div");row.className="task"+(done?" done":"");
+  row.innerHTML=`<input type="checkbox" ${done?"checked":""}><div><b>${r.title}</b><div class="small">${r.detail}</div></div><div class="points">+${r.points}</div>`;
+  row.querySelector("input").onchange=()=>toggle(r.id);el.appendChild(row);
+ });
+ if(!el.children.length)el.innerHTML='<div class="small">Heute keine Zusatzaufgabe.</div>';
+}
+function streak(){
+ let c=0,dt=new Date();
+ for(;;){const key=dt.toISOString().slice(0,10),list=state.done[key]||[];if(list.length>=4){c++;dt.setDate(dt.getDate()-1)}else break}
+ return c;
+}
+function renderChallenges(){
+ const allDone=Object.values(state.done).reduce((a,b)=>a+b.length,0);
+ const vals=[allDone,state.meditations||0,state.walks||0];
+ challengeList.innerHTML=challenges.map((c,i)=>{
+  const p=Math.min(vals[i],c.target),pct=p/c.target*100;
+  return `<div class="challenge"><b>${c.title}</b><p class="small">${c.detail}</p><div class="progress"><div class="bar" style="width:${pct}%"></div></div><p class="small">${p}/${c.target} · Belohnung: ${c.reward}</p></div>`;
+ }).join("");
+}
+function renderRewards(){
+ rewardPoints.textContent=state.points;
+ rewardList.innerHTML="";
+ rewards.forEach(r=>{
+  const row=document.createElement("div");row.className="reward";
+  row.innerHTML=`<div class="icon">${r.icon}</div><div><b>${r.title}</b><div class="small">${r.cost} Punkte</div></div><button class="btn" ${state.points<r.cost?"disabled style='opacity:.4'":""}>Einlösen</button>`;
+  row.querySelector("button").onclick=()=>{if(state.points>=r.cost){state.points-=r.cost;state.redeemed.unshift(`${r.icon} ${r.title}`);save()}};
+  rewardList.appendChild(row);
+ });
+ redeemed.innerHTML=state.redeemed.length?state.redeemed.map(x=>"• "+x).join("<br>"):"Noch nichts eingelöst.";
+}
+
+function uid(prefix){return prefix+"_"+Date.now()+"_"+Math.random().toString(16).slice(2)}
+
+function selectedDays(){
+ return [...document.querySelectorAll("#weekdayPicker input:checked")].map(x=>Number(x.value));
+}
+
+function renderCustomEditor(){
+ const items=[...state.customRoutines,...state.medications];
+ const el=document.getElementById("customRoutineEditor");
+ if(!items.length){el.innerHTML="Noch keine eigenen Routinen angelegt.";return}
+ el.innerHTML="";
+ items.forEach(item=>{
+  const row=document.createElement("div");row.className="editor-item";
+  row.innerHTML=`<div style="flex:1"><b>${item.title}</b><div class="small">${item.detail||""}</div></div><button class="delete-btn">Löschen</button>`;
+  row.querySelector("button").onclick=()=>{
+   state.customRoutines=state.customRoutines.filter(x=>x.id!==item.id);
+   state.medications=state.medications.filter(x=>x.id!==item.id);
+   Object.keys(state.done).forEach(k=>state.done[k]=state.done[k].filter(x=>x!==item.id));
+   save();
+  };
+  el.appendChild(row);
+ });
+}
+
+function renderPlan(){
+ const sorted=[...state.planItems].sort((a,b)=>a.time.localeCompare(b.time));
+ const display=document.getElementById("dailyPlan");
+ const editor=document.getElementById("planEditor");
+ const make=(editable)=>{
+  if(!sorted.length)return '<div class="small">Noch keine Tagesstruktur geplant.</div>';
+  return sorted.map(i=>`<div class="plan-item"><div class="time-chip">${i.time}</div><div style="flex:1"><b>${i.title}</b></div>${editable?`<button class="delete-btn" data-id="${i.id}">Löschen</button>`:""}</div>`).join("");
+ };
+ display.innerHTML=make(false);
+ editor.innerHTML=make(true);
+ editor.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>{state.planItems=state.planItems.filter(x=>x.id!==b.dataset.id);save()});
+}
+
+
+let calendarCursor=new Date();calendarCursor.setDate(1);let selectedCalendarDate=new Date().toISOString().slice(0,10);
+function localDateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function minsText(n){if(!n)return"";if(n===480)return"Rest des Tages";if(n<60)return`${n} Min.`;return n%60?`${Math.floor(n/60)} Std. ${n%60} Min.`:`${n/60} Std.`}
+function eventHTML(e,editable=true){
+ const imported=e.source==="external";
+ const timeText=e.allDay?"Ganztägig":`${e.time||""}${e.end?"–"+e.end:""}`;
+ return `<div class="event-card ${e.category||""} ${imported?"external":""}">
+  <b>${timeText} · ${e.title}${imported?'<span class="external-badge">FamilyWall/iCloud</span>':""}</b>
+  <div class="small">${e.person||"Familie"}${e.location?" · "+e.location:""}</div>
+  ${e.notes?`<p>${e.notes}</p>`:""}
+  ${e.prep?`<div class="small">Vorbereitung: ${minsText(e.prep)}</div>`:""}
+  ${e.recovery?`<div class="small">Erholung danach: ${minsText(e.recovery)}</div>`:""}
+  ${e.medication?`<div class="small"><b>Medikation laut Vorgabe: ${e.medication}</b></div>`:""}
+  ${editable&&!imported?`<div class="event-actions"><button class="delete-btn" data-del="${e.id}">Löschen</button><button class="btn light" data-done="${e.id}">${e.done?"Erledigt ✓":"Als erledigt markieren"}</button></div>`:""}
+ </div>`;
+}
+function calendarEvents(){return [...state.events,...state.externalEvents]}
+function renderCalendar(){
+ const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),off=(first.getDay()+6)%7,cells=[];
+ calendarTitle.textContent=new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(calendarCursor);
+ for(let i=0;i<off;i++)cells.push(new Date(y,m,-off+i+1));
+ for(let d=1;d<=last.getDate();d++)cells.push(new Date(y,m,d));
+ while(cells.length%7)cells.push(new Date(y,m+1,cells.length-off-last.getDate()+1));
+ calendarGrid.innerHTML="";
+ const today=localDateKey(new Date());
+ cells.forEach(date=>{
+  const key=localDateKey(date),ev=calendarEvents().filter(e=>e.date===key),cell=document.createElement("div");
+  cell.className="calendar-day"+(date.getMonth()!==m?" muted":"")+(key===selectedCalendarDate?" selected":"")+(key===today?" today":"");
+  cell.innerHTML=`<div class="num">${date.getDate()}</div><div class="event-dots">${ev.slice(0,5).map(()=>'<span class="event-dot"></span>').join("")}</div>`;
+  cell.onclick=()=>{selectedCalendarDate=key;eventDate.value=key;renderCalendar()};
+  calendarGrid.appendChild(cell)
+ });
+ renderSelected();renderUpcoming();renderSyncStatus();
+}
+function renderSelected(){
+ const ev=calendarEvents().filter(e=>e.date===selectedCalendarDate).sort((a,b)=>(a.allDay?"00:00":a.time||"").localeCompare(b.allDay?"00:00":b.time||""));
+ selectedDayEvents.innerHTML=ev.length?ev.map(e=>eventHTML(e)).join(""):'<div class="small">Für diesen Tag ist noch nichts eingetragen.</div>';
+ selectedDayEvents.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{state.events=state.events.filter(e=>e.id!==b.dataset.del);save()});
+ selectedDayEvents.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{const e=state.events.find(e=>e.id===b.dataset.done);e.done=!e.done;save()})
+}
+function renderUpcoming(){
+ const today=localDateKey(new Date()),ev=calendarEvents().filter(e=>e.date>=today).sort((a,b)=>(a.date+(a.time||"00:00")).localeCompare(b.date+(b.time||"00:00")));
+ upcomingEvents.innerHTML=ev.length?ev.slice(0,60).map(e=>`<div><div class="small"><b>${new Date(e.date+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}</b></div>${eventHTML(e,false)}</div>`).join(""):'<div class="small">Noch keine kommenden Termine.</div>';
+}
+
+function renderSyncStatus(){
+ const el=document.getElementById("calendarSyncStatus");
+ if(!el)return;
+ if(!state.lastCalendarSync){el.textContent=`Noch nicht synchronisiert. Aktuell ${state.externalEvents.length} importierte Termine.`;return}
+ const d=new Date(state.lastCalendarSync);
+ el.innerHTML=`<span class="sync-ok">Letzte Synchronisation:</span> ${d.toLocaleString("de-DE")} · ${state.externalEvents.length} Termine`;
+}
+
+async function syncFamilyCalendar(){
+ const btn=document.getElementById("syncExternalCalendar"),status=document.getElementById("calendarSyncStatus");
+ btn.disabled=true;btn.textContent="Synchronisiere …";status.textContent="Kalender wird geladen.";
+ try{
+  const res=await fetch("/.netlify/functions/family-calendar");
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const data=await res.json();
+  state.externalEvents=(data.events||[]).map(e=>({...e,source:"external",person:e.person||"Familie",category:e.category||"family"}));
+  state.lastCalendarSync=new Date().toISOString();
+  localStorage.setItem(k,JSON.stringify(state));
+  renderAll();
+  status.innerHTML=`<span class="sync-ok">Erfolgreich synchronisiert:</span> ${state.externalEvents.length} Termine.`;
+ }catch(err){
+  console.error(err);
+  status.innerHTML='<span class="sync-error">Synchronisation fehlgeschlagen.</span> Prüfe, ob die neue Netlify-Version vollständig veröffentlicht wurde.';
+ }finally{
+  btn.disabled=false;btn.textContent="Jetzt synchronisieren";
+ }
+}
+
+function removeExternalCalendar(){
+ if(!confirm("Alle importierten FamilyWall-/iCloud-Termine aus Julias Leuchtturm entfernen? Der Originalkalender bleibt unverändert."))return;
+ state.externalEvents=[];state.lastCalendarSync=null;save();
+}
+
+
+function cloudHeaders(){return {"Content-Type":"application/json","apikey":state.cloud.key||"","Authorization":"Bearer "+(state.cloud.key||""),"Prefer":"resolution=merge-duplicates,return=representation"}}
+async function cloudSave(){if(!state.cloud.url||!state.cloud.key)throw new Error("Cloud-Daten fehlen");const payload={family_code:state.cloud.code,owner_email:state.cloud.email||null,data:state,updated_at:new Date().toISOString()};const base=state.cloud.url.replace(/\/$/,"");let r=await fetch(base+"/rest/v1/family_state?family_code=eq."+encodeURIComponent(state.cloud.code),{method:"PATCH",headers:cloudHeaders(),body:JSON.stringify(payload)});if(!r.ok)r=await fetch(base+"/rest/v1/family_state",{method:"POST",headers:cloudHeaders(),body:JSON.stringify(payload)});if(!r.ok)throw new Error("Speichern fehlgeschlagen: "+r.status)}
+async function cloudLoad(){if(!state.cloud.url||!state.cloud.key)throw new Error("Cloud-Daten fehlen");const base=state.cloud.url.replace(/\/$/,"");const r=await fetch(base+"/rest/v1/family_state?family_code=eq."+encodeURIComponent(state.cloud.code)+"&select=data&limit=1",{headers:cloudHeaders()});if(!r.ok)throw new Error("Laden fehlgeschlagen: "+r.status);const rows=await r.json();if(rows[0]?.data){const c=rows[0].data;state={...state,...c,cloud:state.cloud};localStorage.setItem(k,JSON.stringify(state))}}
+async function syncFamilyCloud(){cloudStatus.textContent="Synchronisiere …";try{await cloudLoad();await cloudSave();cloudStatus.innerHTML='<span class="sync-ok">Synchronisiert.</span> Julia und Volker sehen nach dem nächsten Sync denselben Stand.';renderAll()}catch(e){cloudStatus.innerHTML='<span class="sync-error">'+e.message+'</span>'}}
+function saveCloudSettings(){state.cloud.url=supabaseUrl.value.trim();state.cloud.key=supabaseKey.value.trim();state.cloud.code=familyCode.value.trim()||"JULIAS-LEUCHTTURM";
+ state.cloud.email=familyEmail.value.trim();localStorage.setItem(k,JSON.stringify(state));cloudStatus.textContent=state.cloud.url?"Cloud-Daten gespeichert.":"Noch nicht verbunden."}
+function renderFamilyTasks(){familyTaskList.innerHTML=state.familyTasks.length?state.familyTasks.map(t=>`<div class="editor-item"><input type="checkbox" data-family-done="${t.id}" ${t.done?"checked":""}><div style="flex:1"><b>${t.title}</b><div><span class="owner-badge">${t.owner}</span> <span class="area-badge">${t.area}</span></div></div><select data-family-location="${t.id}" class="input" style="width:auto;margin:0"><option ${t.location==="Noch offen"?"selected":""}>Noch offen</option><option ${t.location==="Camplet"?"selected":""}>Camplet</option><option ${t.location==="Auto 1"?"selected":""}>Auto 1</option><option ${t.location==="Auto 2"?"selected":""}>Auto 2</option></select><button class="delete-btn" data-family-delete="${t.id}">Löschen</button></div>`).join(""):'<div class="small">Noch keine gemeinsamen Aufgaben.</div>';familyTaskList.querySelectorAll("[data-family-done]").forEach(x=>x.onchange=()=>{state.familyTasks.find(t=>t.id===x.dataset.familyDone).done=x.checked;save()});familyTaskList.querySelectorAll("[data-family-location]").forEach(x=>x.onchange=()=>{state.familyTasks.find(t=>t.id===x.dataset.familyLocation).location=x.value;save()});familyTaskList.querySelectorAll("[data-family-delete]").forEach(x=>x.onclick=()=>{state.familyTasks=state.familyTasks.filter(t=>t.id!==x.dataset.familyDelete);save()});renderLoadPlan()}
+function renderLoadPlan(){const g={"Auto 1":auto1Items,"Auto 2":auto2Items,"Noch offen":unassignedItems};Object.values(g).forEach(e=>e.innerHTML="");state.familyTasks.filter(t=>!t.done).forEach(t=>{if(g[t.location]){const d=document.createElement("div");d.className="load-item";d.textContent=t.title;g[t.location].appendChild(d)}});Object.values(g).forEach(e=>{if(!e.children.length)e.innerHTML='<div class="small">Noch nichts zugeordnet.</div>'})}
+function renderShopping(){shoppingList.innerHTML=state.shopping.length?state.shopping.map(i=>`<div class="editor-item"><input type="checkbox" data-shop-done="${i.id}" ${i.done?"checked":""}><div style="flex:1"><b>${i.title}</b><div><span class="owner-badge">${i.owner}</span></div></div><button class="delete-btn" data-shop-delete="${i.id}">Löschen</button></div>`).join(""):'<div class="small">Noch nichts auf der Einkaufsliste.</div>';shoppingList.querySelectorAll("[data-shop-done]").forEach(x=>x.onchange=()=>{state.shopping.find(i=>i.id===x.dataset.shopDone).done=x.checked;save()});shoppingList.querySelectorAll("[data-shop-delete]").forEach(x=>x.onclick=()=>{state.shopping=state.shopping.filter(i=>i.id!==x.dataset.shopDelete);save()})}
+
+function renderMemberArea(){
+ const member=state.activeMember||"Julia";
+ memberTitle.textContent=member==="Gemeinsam"?"Gemeinsamer Bereich":member+"s Bereich";
+ activeMember.value=member;
+ document.querySelectorAll("[data-member-open]").forEach(b=>b.classList.toggle("active",b.dataset.memberOpen===member));
+ const tasks=state.memberTasks.filter(t=>t.member===member).sort((a,b)=>(a.done-b.done)||((a.date||"9999").localeCompare(b.date||"9999")));
+ memberOpenCount.textContent=tasks.filter(t=>!t.done).length;
+ memberDoneCount.textContent=tasks.filter(t=>t.done).length;
+ memberTaskList.innerHTML=tasks.length?tasks.map(t=>`
+   <div class="member-task ${t.done?"done":""}">
+    <div style="display:flex;gap:10px;align-items:flex-start">
+      <input type="checkbox" data-member-task-done="${t.id}" ${t.done?"checked":""}>
+      <div style="flex:1">
+        <b>${t.title}</b>
+        <div class="meta">${t.category}${t.date?" · fällig "+new Date(t.date+"T12:00").toLocaleDateString("de-DE"):""}</div>
+        ${t.note?`<div class="small" style="margin-top:6px">${t.note}</div>`:""}
+      </div>
+      <button class="delete-btn" data-member-task-delete="${t.id}">Löschen</button>
+    </div>
+   </div>`).join(""):'<div class="small">In diesem Bereich sind noch keine Aufgaben.</div>';
+ memberTaskList.querySelectorAll("[data-member-task-done]").forEach(x=>x.onchange=()=>{
+   const t=state.memberTasks.find(t=>t.id===x.dataset.memberTaskDone);t.done=x.checked;save();
+ });
+ memberTaskList.querySelectorAll("[data-member-task-delete]").forEach(x=>x.onclick=()=>{
+   state.memberTasks=state.memberTasks.filter(t=>t.id!==x.dataset.memberTaskDelete);save();
+ });
+}
+
+function setActiveMember(member){
+ state.activeMember=member;
+ localStorage.setItem(k,JSON.stringify(state));
+ renderMemberArea();
+}
+
+function addMemberTaskNow(){
+ const title=memberTaskTitle.value.trim();
+ if(!title)return alert("Bitte eine Aufgabe eingeben.");
+ state.memberTasks.push({
+  id:uid("membertask"),member:state.activeMember||"Julia",title,
+  date:memberTaskDate.value,category:memberTaskCategory.value,
+  note:memberTaskNote.value.trim(),done:false
+ });
+ memberTaskTitle.value="";memberTaskDate.value="";memberTaskNote.value="";
+ save();
+}
+
+function bindFamily(){
+ supabaseUrl.value=state.cloud.url||"";supabaseKey.value=state.cloud.key||"";familyCode.value=state.cloud.code||"JULIAS-LEUCHTTURM";familyEmail.value=state.cloud.email||"";activeMember.value=state.activeMember||"Julia";
+ saveCloud.onclick=saveCloudSettings;syncCloud.onclick=syncFamilyCloud;
+ activeMember.onchange=()=>setActiveMember(activeMember.value);
+ document.querySelectorAll("[data-member-open]").forEach(b=>b.onclick=()=>setActiveMember(b.dataset.memberOpen));
+ addMemberTask.onclick=addMemberTaskNow;
+ addFamilyTask.onclick=()=>{const title=familyTaskTitle.value.trim();if(!title)return alert("Bitte eine Aufgabe eingeben.");state.familyTasks.push({id:uid("family"),title,owner:familyTaskOwner.value,area:familyTaskArea.value,location:"Noch offen",done:false});familyTaskTitle.value="";save()};
+ addShopping.onclick=()=>{const title=shoppingTitle.value.trim();if(!title)return alert("Bitte einen Einkaufsgegenstand eingeben.");state.shopping.push({id:uid("shop"),title,owner:shoppingOwner.value,done:false});shoppingTitle.value="";save()};
+}
+
+function bindCalendar(){eventDate.value=selectedCalendarDate;syncExternalCalendar.onclick=syncFamilyCalendar;removeExternalCalendar.onclick=removeExternalCalendar;prevMonth.onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()};nextMonth.onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()};addEvent.onclick=()=>{const title=eventTitle.value.trim();if(!title)return alert("Bitte einen Titel eingeben.");state.events.push({id:uid("event"),title,date:eventDate.value,time:eventTime.value,end:eventEnd.value,person:eventPerson.value,category:eventCategory.value,location:eventLocation.value.trim(),notes:eventNotes.value.trim(),prep:Number(eventPrep.value)||0,recovery:Number(eventRecovery.value)||0,medication:eventMedication.value.trim(),done:false});eventTitle.value="";eventLocation.value="";eventNotes.value="";eventMedication.value="";selectedCalendarDate=eventDate.value;save()}}
+
+function bindEditors(){
+ document.getElementById("addRoutine").onclick=()=>{
+  const title=customTitle.value.trim(); if(!title)return alert("Bitte einen Titel eingeben.");
+  const days=selectedDays(); if(!days.length)return alert("Bitte mindestens einen Wochentag auswählen.");
+  state.customRoutines.push({
+   id:uid("routine"),title,detail:customDetail.value.trim(),
+   period:customPeriod.value,points:Number(customPoints.value)||5,
+   days,custom:true,category:customCategory.value
+  });
+  customTitle.value="";customDetail.value="";save();
+ };
+ document.getElementById("addMedication").onclick=()=>{
+  const title=medName.value.trim(); if(!title)return alert("Bitte den Namen des Medikaments eingeben.");
+  state.medications.push({
+   id:uid("med"),title,detail:medDetail.value.trim(),time:medTime.value,
+   period:"morning",points:Number(medPoints.value)||5,days:[0,1,2,3,4,5,6],custom:true,category:"medication"
+  });
+  medName.value="";medDetail.value="";save();
+ };
+ document.getElementById("addPlanItem").onclick=()=>{
+  const title=planTitle.value.trim(); if(!title)return alert("Bitte ein Vorhaben eingeben.");
+  state.planItems.push({id:uid("plan"),time:planTime.value,title});
+  planTitle.value="";save();
+ };
+}
+
+function renderAll(){
+ renderTasks("morning","morning");renderTasks("anytime","anytime");renderTasks("evening","evening");
+ const done=state.done[dayKey()].length,total=todays().length;
+ points.textContent=state.points;streakEl=document.getElementById("streak");streakEl.textContent=streak();
+ bar.style.width=(total?done/total*100:0)+"%";progressText.textContent=`${done} von ${total} erledigt`;
+ renderChallenges();renderRewards();renderCustomEditor();renderPlan();renderCalendar();renderFamilyTasks();renderShopping();renderMemberArea();
+}
+document.getElementById("date").textContent=new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"2-digit",month:"long"}).format(new Date());
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.page).classList.add("active")});
+resetToday.onclick=()=>{for(const id of [...state.done[dayKey()]])toggle(id)};
+const settings=JSON.parse(localStorage.getItem("jl_settings")||'{"morning":"08:00","evening":"21:00"}');morningTime.value=settings.morning;eveningTime.value=settings.evening;
+saveSettings.onclick=()=>{localStorage.setItem("jl_settings",JSON.stringify({morning:morningTime.value,evening:eveningTime.value}));alert("Zeiten gespeichert.")};
+let seconds=300,timerId=null;
+function showTimer(){timer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+startTimer.onclick=()=>{if(timerId){clearInterval(timerId);timerId=null;startTimer.textContent="Start"}else{startTimer.textContent="Pause";timerId=setInterval(()=>{if(seconds>0){seconds--;showTimer()}else{clearInterval(timerId);timerId=null;startTimer.textContent="Start";state.points+=8;state.meditations=(state.meditations||0)+1;save();alert("Meditation geschafft. +8 Punkte")}},1000)}};
+resetTimer.onclick=()=>{clearInterval(timerId);timerId=null;seconds=300;showTimer();startTimer.textContent="Start"};
+bindEditors();bindCalendar();bindFamily();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+renderAll();showTimer();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+JULIAS LEUCHTTURM – STABILE REPARATURVERSION
+
+Behoben:
+- Startfehler im Familienbereich
+- fehlende Eingabefelder für Familien-E-Mail und Personenbereiche
+- fehlende Verknüpfung der Aufgabenbereiche für Julia, Volker, Leevke und Eske
+- fehlende PWA-Dateien manifest.webmanifest und sw.js
+
+WICHTIG FÜR GITHUB:
+Lade den INHALT dieses Ordners hoch, nicht den übergeordneten Ordner als einzelne ZIP-Datei.
+
+Danach wird Netlify einmal mit dem GitHub-Repository verbunden.

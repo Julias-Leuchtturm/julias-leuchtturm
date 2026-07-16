@@ -1,0 +1,36 @@
+JULIAS LEUCHTTURM – VERSION 6: FAMILIENBEREICHE
+
+Neu:
+- eigener Bereich für Julia
+- eigener Bereich für Volker
+- eigener Bereich für Leevke
+- eigener Bereich für Eske
+- gemeinsamer Bereich
+- Aufgaben mit Fälligkeitsdatum, Kategorie und Notiz
+- getrennte Aufgabenstatistik je Person
+- gemeinsame Urlaubsaufgaben und Einkaufsliste bleiben erhalten
+- Familien-E-Mail-Adresse für den gemeinsamen Datenspeicher
+- Supabase-Cloud-Synchronisation vorbereitet
+
+WICHTIG:
+Die App kann die Supabase-Datenbank nicht selbst für euch eröffnen, weil dafür ein Konto und die Bestätigung eurer Familien-E-Mail nötig sind.
+Die technische Vorbereitung ist vollständig enthalten.
+
+NETLIFY:
+1. ZIP entpacken.
+2. Den Ordner Julias_Leuchtturm_PWA_v6 bei Netlify als neuen Production Deploy hochladen.
+
+SUPABASE EINMALIG:
+1. Auf supabase.com mit eurer Familien-E-Mail registrieren.
+2. Neues Projekt erstellen.
+3. SQL Editor öffnen.
+4. Inhalt aus SUPABASE_EINRICHTUNG.sql einfügen und ausführen.
+5. Project Settings > API öffnen.
+6. Project URL und anon public key kopieren.
+7. In der App unter Familie eintragen.
+8. Auf Julias und Volkers Gerät denselben Familiencode nutzen.
+9. „Jetzt synchronisieren“ drücken.
+
+HINWEIS:
+Diese Version arbeitet mit einem gemeinsamen Familiencode und getrennten Bereichen.
+Ein vollständig abgesichertes individuelles Passwort-Login pro Person ist ein späterer Ausbau.
